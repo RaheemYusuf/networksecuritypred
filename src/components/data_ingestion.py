@@ -61,7 +61,9 @@ class DataIngestion:
         mongodb_client = mongodb_init.init_mongodb_client()
 
         try:
-            logger.info(f'Fecthing records from {db_name}.{collection_name}...')
+            logger.info(
+                f'Fecthing records from {db_name}.{collection_name}...'
+            )
             collection = mongodb_client[db_name][collection_name]
             cursor = collection.find(
                 {}, {"_id": 0}
