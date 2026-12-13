@@ -14,7 +14,7 @@ from pathlib import Path
 from loguru import logger
 from sklearn.model_selection import train_test_split
 
-from config import db, db_settings, mongodb_init, mongodb_settings
+from config import data_ingestion_config_settings, mongodb_init, mongodb_settings
 
 
 @dataclass(frozen=True)
@@ -47,17 +47,26 @@ class DataIngestion:
         initiate_data_ingestion: This initiate the data ingestion.
     """
     def __init__(self) -> None:
-        self.raw_data_path = Path(db_settings.data_file_name)
-        self.train_data_path = Path(db_settings.train_data_file_name)
-        self.test_data_path = Path(db_settings.test_data_file_name)
+        self.raw_data_path = Path(
+            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
+            f'{data_ingestion_config_settings.data_file_name}'
+        )
+        self.train_data_path = Path(
+            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
+            f'{data_ingestion_config_settings.train_data_file_name}'
+        )
+        self.test_data_path = Path(
+            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
+            f'{data_ingestion_config_settings.test_data_file_name}'
+        )
 
     def _fetch_collection_as_dataframe(self) -> tuple[pd.DataFrame, Path]:
         """
         Fetches all records from MongoDB and returns them as a DataFrame.
         """
         # 1. MongoDB connection
-        db_name = mongodb_settings.data_ingestion_database_name
-        collection_name = mongodb_settings.data_ingestion_collection_name
+        db_name = mongodb_settings.mongodb_database_name
+        collection_name = mongodb_settings.mongodb_collection_name
         mongodb_client = mongodb_init.init_mongodb_client()
 
         try:
@@ -83,7 +92,8 @@ class DataIngestion:
             )
             logger.info(
                 f'dataframe saved as parquet file,'
-                f'filepath is {self.raw_data_path}'
+                f'filepath is {self.raw_data_path}. '
+                f'Dataframe contains {len(dataframe)} rows.'
             )
             return dataframe, self.raw_data_path
         finally:
@@ -98,12 +108,13 @@ class DataIngestion:
         """
         train_set, test_set = train_test_split(
             dataframe,
-            test_size=db_settings.train_test_split_ratio,
+            test_size=data_ingestion_config_settings.train_test_split_ratio,
             random_state=42,
         )
         logger.info(
-            f"Split datset into train ({len(train_set)} rows)"
-            f"and test ({len(test_set)} rows)."
+            f'Split datset into train ({len(train_set)} rows)'
+            f'and test ({len(test_set)} rows).'
+            f'total rows {len(train_set)+len(test_set)}'
         )
 
         dataframes = [train_set, test_set]
@@ -116,19 +127,6 @@ class DataIngestion:
             )
         return self.train_data_path, self.test_data_path
 
-    def _save_feature_to_db(
-        self,
-        query_string: str | None = None,
-        table_name: str | None = None,
-    ) -> pd.DataFrame:
-        """
-        Initializes DUckDB and queries the specified feature table.
-        """
-        target_table = table_name or db_settings.table_name
-        query = query_string or f'SELECT * FROM {target_table}'
-        db.init_db()
-        return db.query_to_df(query)
-
     def initiate_data_ingestion(self) -> DataIngestionArtifact:
         """
         Orchestrates the full data ingestion workflow.
@@ -137,7 +135,6 @@ class DataIngestion:
             logger.info('Starting data ingestion...')
             dataframe, raw_path = self._fetch_collection_as_dataframe()
             train_path, test_path = self._split_data_as_train_test(dataframe)
-            self._save_feature_to_db()
 
             logger.info('Data ingestion completed successfully.')
             return DataIngestionArtifact(

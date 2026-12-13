@@ -30,8 +30,8 @@ class MongodbSettings(BaseSettings):
     )
 
     mongodb_uri: str
-    data_ingestion_collection_name: str
-    data_ingestion_database_name: str
+    mongodb_collection_name: str
+    mongodb_database_name: str
 
 
 mongodb_settings = MongodbSettings()  # type: ignore[call-arg]

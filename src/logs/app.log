@@ -1,32 +1,7 @@
-2026-11-28 21:55:36.926 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
-2026-11-28 21:55:37.331 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
-2026-11-28 21:55:37.332 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:65 - Fecthing records from yusuf.NetworkData...
-2026-11-28 21:55:38.222 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:83 - dataframe saved as parquet file,filepath is data/network_traffic.parquet
-2026-11-28 21:55:38.258 | INFO     | components.data_ingestion:_split_data_as_train_test:117 - Split datset into train (8844 rows)and test (2211 rows).
-2026-11-28 21:55:38.392 | INFO     | config.db:init_db:105 - Creating table phisingData
-2026-11-28 21:55:38.471 | INFO     | config.db:init_db:117 - phisingData created.
-2026-11-28 21:55:38.471 | INFO     | config.db:init_db:105 - Creating table train
-2026-11-28 21:55:38.509 | INFO     | config.db:init_db:117 - train created.
-2026-11-28 21:55:38.509 | INFO     | config.db:init_db:105 - Creating table test
-2026-11-28 21:55:38.525 | INFO     | config.db:init_db:117 - test created.
-2026-11-28 21:55:38.621 | INFO     | __main__:main:9 - starting query
-2026-11-28 21:55:38.655 | INFO     | __main__:main:12 - query1 result    count_star()
-0         11055
-2026-11-28 21:55:38.688 | INFO     | __main__:main:15 - query1 result    count_star()
-0          8844
-2026-11-28 22:06:55.989 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
-2026-11-28 22:06:56.334 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
-2026-11-28 22:06:56.335 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:64 - Fecthing records from yusuf.NetworkData...
-2026-11-28 22:06:57.157 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:82 - dataframe saved as parquet file,filepath is data/network_traffic.parquet
-2026-11-28 22:06:57.187 | INFO     | components.data_ingestion:_split_data_as_train_test:102 - Split datset into train (8844 rows)and test (2211 rows).
-2026-11-28 22:06:57.246 | INFO     | config.db:init_db:105 - Creating table phisingData
-2026-11-28 22:06:59.301 | INFO     | config.db:init_db:117 - phisingData created.
-2026-11-28 22:06:59.302 | INFO     | config.db:init_db:105 - Creating table train
-2026-11-28 22:06:59.328 | INFO     | config.db:init_db:117 - train created.
-2026-11-28 22:06:59.329 | INFO     | config.db:init_db:105 - Creating table test
-2026-11-28 22:06:59.345 | INFO     | config.db:init_db:117 - test created.
-2026-11-28 22:06:59.441 | INFO     | __main__:main:9 - starting query
-2026-11-28 22:06:59.476 | INFO     | __main__:main:12 - query1 result    count_star()
-0         11055
-2026-11-28 22:06:59.515 | INFO     | __main__:main:15 - query1 result    count_star()
-0          8844
+2026-12-13 18:34:57.080 | INFO     | components.data_ingestion:initiate_data_ingestion:135 - Starting data ingestion...
+2026-12-13 18:34:57.150 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
+2026-12-13 18:34:57.461 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
+2026-12-13 18:34:57.462 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:73 - Fecthing records from yusuf.NetworkData...
+2026-12-13 18:34:58.042 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:93 - dataframe saved as parquet file,filepath is data_ingestion/network_traffic.parquet. /nDataframe contains 11055 rows.
+2026-12-13 18:34:58.070 | INFO     | components.data_ingestion:_split_data_as_train_test:114 - Split datset into train (8844 rows)and test (2211 rows).total rows 11055
+2026-12-13 18:34:58.092 | INFO     | components.data_ingestion:initiate_data_ingestion:139 - Data ingestion completed successfully.
