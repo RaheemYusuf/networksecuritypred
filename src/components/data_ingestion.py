@@ -14,7 +14,7 @@ from pathlib import Path
 from loguru import logger
 from sklearn.model_selection import train_test_split
 
-from config import data_ingestion_config_settings, mongodb_init, mongodb_settings
+from config import  data_ingestion_config_settings, mongodb_init, mongodb_settings
 
 
 @dataclass(frozen=True)
@@ -145,3 +145,6 @@ class DataIngestion:
         except Exception as exc:
             logger.exception(f'Data ingestion failed: {exc}')
             raise
+
+
+data_ingestion = DataIngestion() # type: ignore[call-arg]

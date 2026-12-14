@@ -18,6 +18,7 @@ class DataIngestionSettings(BaseSettings):
     
     data_ingestion_dir_name: str
     data_ingestion_feature_store_dir: str
+    data_ingestion_ingested_dir: str
     data_file_name: str
     train_data_file_name: str
     test_data_file_name: str
