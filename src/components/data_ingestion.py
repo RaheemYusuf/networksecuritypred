@@ -14,7 +14,11 @@ from pathlib import Path
 from loguru import logger
 from sklearn.model_selection import train_test_split
 
-from config import  data_ingestion_config_settings, mongodb_init, mongodb_settings
+from config import (
+    data_ingestion_config_settings,
+    mongodb_init,
+    mongodb_settings,
+)
 
 
 @dataclass(frozen=True)
@@ -23,6 +27,8 @@ class DataIngestionArtifact:
     Output paths produced by the data ingestion stage.
     """
     raw_file_path: Path
+    train_df: pd.DataFrame
+    test_df: pd.DataFrame
     train_file_path: Path
     test_file_path: Path
 
@@ -101,7 +107,7 @@ class DataIngestion:
 
     def _split_data_as_train_test(
         self, dataframe: pd.DataFrame,
-    ) -> tuple[Path, Path]:
+    ) -> tuple[pd.DataFrame, pd.DataFrame, Path, Path]:
         """
         Splits the dataset deterministically and saves
         train/test Parquet files.
@@ -125,7 +131,7 @@ class DataIngestion:
             dataframe.to_parquet(
                 path, engine='pyarrow', compression='snappy'
             )
-        return self.train_data_path, self.test_data_path
+        return train_set, test_set, self.train_data_path, self.test_data_path
 
     def initiate_data_ingestion(self) -> DataIngestionArtifact:
         """
@@ -134,11 +140,15 @@ class DataIngestion:
         try:
             logger.info('Starting data ingestion...')
             dataframe, raw_path = self._fetch_collection_as_dataframe()
-            train_path, test_path = self._split_data_as_train_test(dataframe)
+            train_set, test_set, train_path, test_path = (
+                self._split_data_as_train_test(dataframe)
+            )
 
             logger.info('Data ingestion completed successfully.')
             return DataIngestionArtifact(
                 raw_file_path=raw_path,
+                train_df=train_set,
+                test_df=test_set,
                 train_file_path=train_path,
                 test_file_path=test_path,
             )
@@ -147,4 +157,4 @@ class DataIngestion:
             raise
 
 
-data_ingestion = DataIngestion() # type: ignore[call-arg]
+data_ingestion = DataIngestion()  # type: ignore[call-arg]
