@@ -15,7 +15,7 @@ from loguru import logger
 from sklearn.model_selection import train_test_split
 
 from config import (
-    data_ingestion_config_settings,
+    DataIngestionConfigSettings,
     mongodb_init,
     mongodb_settings,
 )
@@ -52,7 +52,9 @@ class DataIngestion:
         _save_feature_to_db: Saves the splitted data into a database.
         initiate_data_ingestion: This initiate the data ingestion.
     """
-    def __init__(self) -> None:
+    def __init__(self,
+                 data_ingestion_config_settings: DataIngestionConfigSettings
+                 ) -> None:
         self.raw_data_path = Path(
             f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
             f'{data_ingestion_config_settings.data_file_name}'
@@ -65,6 +67,7 @@ class DataIngestion:
             f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
             f'{data_ingestion_config_settings.test_data_file_name}'
         )
+        self.test_size = data_ingestion_config_settings.train_test_split_ratio
 
     def _fetch_collection_as_dataframe(self) -> tuple[pd.DataFrame, Path]:
         """
@@ -114,7 +117,7 @@ class DataIngestion:
         """
         train_set, test_set = train_test_split(
             dataframe,
-            test_size=data_ingestion_config_settings.train_test_split_ratio,
+            test_size=self.test_size,
             random_state=42,
         )
         logger.info(
@@ -155,6 +158,3 @@ class DataIngestion:
         except Exception as exc:
             logger.exception(f'Data ingestion failed: {exc}')
             raise
-
-
-data_ingestion = DataIngestion()  # type: ignore[call-arg]

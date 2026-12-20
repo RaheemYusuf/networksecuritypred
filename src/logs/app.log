@@ -1,11 +1,11 @@
-2026-12-19 23:25:30.933 | INFO     | components.data_ingestion:initiate_data_ingestion:141 - Starting data ingestion...
-2026-12-19 23:25:31.054 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
-2026-12-19 23:25:31.407 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
-2026-12-19 23:25:31.408 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:79 - Fecthing records from yusuf.NetworkData...
-2026-12-19 23:25:32.104 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:99 - dataframe saved as parquet file,filepath is data_ingestion/network_traffic.parquet. Dataframe contains 11055 rows.
-2026-12-19 23:25:32.137 | INFO     | components.data_ingestion:_split_data_as_train_test:120 - Split datset into train (8844 rows)and test (2211 rows).total rows 11055
-2026-12-19 23:25:32.159 | INFO     | components.data_ingestion:initiate_data_ingestion:147 - Data ingestion completed successfully.
-2026-12-19 23:25:32.167 | INFO     | components.data_validation:validate_number_of_columns:55 - Required number of columns:31
-2026-12-19 23:25:32.167 | INFO     | components.data_validation:validate_number_of_columns:56 - Dataframe has columns:31
-2026-12-19 23:25:32.167 | INFO     | components.data_validation:validate_number_of_columns:55 - Required number of columns:31
-2026-12-19 23:25:32.167 | INFO     | components.data_validation:validate_number_of_columns:56 - Dataframe has columns:31
+2026-12-20 12:36:16.273 | INFO     | components.data_ingestion:initiate_data_ingestion:144 - Starting data ingestion...
+2026-12-20 12:36:16.400 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
+2026-12-20 12:36:16.738 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
+2026-12-20 12:36:16.738 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:82 - Fecthing records from yusuf.NetworkData...
+2026-12-20 12:36:17.381 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:102 - dataframe saved as parquet file,filepath is artifacts/data_ingestion/network_traffic.parquet. Dataframe contains 11055 rows.
+2026-12-20 12:36:17.413 | INFO     | components.data_ingestion:_split_data_as_train_test:123 - Split datset into train (8844 rows)and test (2211 rows).total rows 11055
+2026-12-20 12:36:17.436 | INFO     | components.data_ingestion:initiate_data_ingestion:150 - Data ingestion completed successfully.
+2026-12-20 12:36:17.447 | INFO     | components.data_validation:validate_number_of_columns:59 - Required number of columns:31
+2026-12-20 12:36:17.448 | INFO     | components.data_validation:validate_number_of_columns:60 - Dataframe has columns:31
+2026-12-20 12:36:17.448 | INFO     | components.data_validation:validate_number_of_columns:59 - Required number of columns:31
+2026-12-20 12:36:17.448 | INFO     | components.data_validation:validate_number_of_columns:60 - Dataframe has columns:31

@@ -9,14 +9,16 @@ from pathlib import Path
 from loguru import logger
 from scipy.stats import ks_2samp
 
-from .data_ingestion import DataIngestionArtifact
-from config import DataValidationConfigSettings
+from components import DataIngestionArtifact
+from config import (DataIngestionConfigSettings,
+                    DataValidationConfigSettings
+                    )
 
 
 @dataclass(frozen=True)
 class DataValidationArtifact:
     """
-    Output paths produced by the data ingestion stage.
+    Output paths produced by the data validation stage.
     """
     validation_status: bool
     valid_train_file_path: str
@@ -28,10 +30,12 @@ class DataValidationArtifact:
 
 class DataValidation:
     def __init__(self, data_ingestion_artifact: DataIngestionArtifact,
+                 data_ingestion_config: DataIngestionConfigSettings,
                  data_validation_config: DataValidationConfigSettings):
 
         try:
             self.data_ingestion_artifact = data_ingestion_artifact
+            self.data_ingestion_config = data_ingestion_config
             self.data_validation_config = data_validation_config
             self._schema_config = self._read_yaml_file(
                 data_validation_config.schema_file_path
@@ -109,11 +113,13 @@ class DataValidation:
         status = train_status and test_status and drift_status
         valid_train_file_path = (
             f'{self.data_validation_config.data_validation_dir_name}/'
-            f'{self.data_validation_config.valid_dir}/train.csv'
+            f'{self.data_validation_config.valid_dir}/'
+            f'{self.data_ingestion_config.train_data_file_name}'
         )
         valid_test_file_path = (
             f'{self.data_validation_config.data_validation_dir_name}/'
-            f'{self.data_validation_config.valid_dir}/test.csv'
+            f'{self.data_validation_config.valid_dir}/'
+            f'{self.data_ingestion_config.test_data_file_name}'
         )
         dataframes = [train_dataframe, test_dataframe]
         paths = [valid_train_file_path, valid_test_file_path]
