@@ -22,7 +22,9 @@ class DataValidationArtifact:
     """
     validation_status: bool
     valid_train_file_path: str
+    valid_train_dataframe: pd.DataFrame
     valid_test_file_path: str
+    valid_test_dataframe: pd.DataFrame
     invalid_train_file_path: str | None
     invalid_test_file_path: str | None
     drift_report_file_path: str | Path
@@ -133,7 +135,9 @@ class DataValidation:
         return DataValidationArtifact(
             validation_status=status,
             valid_train_file_path=valid_train_file_path,
+            valid_train_dataframe=train_dataframe,
             valid_test_file_path=valid_test_file_path,
+            valid_test_dataframe=test_dataframe,
             invalid_train_file_path=None,
             invalid_test_file_path=None,
             drift_report_file_path=drift_report_file_path

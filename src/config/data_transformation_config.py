@@ -32,3 +32,4 @@ class DataTransformationConfigSettings(BaseSettings):
     transformed_object_dir: str
     target_column: str
     imputer_param: dict
+    preprocessing_object_file_name: str

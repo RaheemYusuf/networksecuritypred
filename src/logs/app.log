@@ -1,11 +1,22 @@
-2026-12-20 12:36:16.273 | INFO     | components.data_ingestion:initiate_data_ingestion:144 - Starting data ingestion...
-2026-12-20 12:36:16.400 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
-2026-12-20 12:36:16.738 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
-2026-12-20 12:36:16.738 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:82 - Fecthing records from yusuf.NetworkData...
-2026-12-20 12:36:17.381 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:102 - dataframe saved as parquet file,filepath is artifacts/data_ingestion/network_traffic.parquet. Dataframe contains 11055 rows.
-2026-12-20 12:36:17.413 | INFO     | components.data_ingestion:_split_data_as_train_test:123 - Split datset into train (8844 rows)and test (2211 rows).total rows 11055
-2026-12-20 12:36:17.436 | INFO     | components.data_ingestion:initiate_data_ingestion:150 - Data ingestion completed successfully.
-2026-12-20 12:36:17.447 | INFO     | components.data_validation:validate_number_of_columns:59 - Required number of columns:31
-2026-12-20 12:36:17.448 | INFO     | components.data_validation:validate_number_of_columns:60 - Dataframe has columns:31
-2026-12-20 12:36:17.448 | INFO     | components.data_validation:validate_number_of_columns:59 - Required number of columns:31
-2026-12-20 12:36:17.448 | INFO     | components.data_validation:validate_number_of_columns:60 - Dataframe has columns:31
+2026-12-22 00:38:11.181 | INFO     | __main__:main:16 - Data ingestion stage started.
+2026-12-22 00:38:11.185 | INFO     | components.data_ingestion:initiate_data_ingestion:144 - Starting data ingestion...
+2026-12-22 00:38:11.286 | INFO     | config.mongodb:init_mongodb_client:64 - Initiating connection to Mongodb...
+2026-12-22 00:38:12.181 | INFO     | config.mongodb:init_mongodb_client:66 - Connected successfully.
+2026-12-22 00:38:12.181 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:82 - Fecthing records from yusuf.NetworkData...
+2026-12-22 00:38:12.801 | INFO     | components.data_ingestion:_fetch_collection_as_dataframe:102 - dataframe saved as parquet file,filepath is artifacts/data_ingestion/network_traffic.parquet. Dataframe contains 11055 rows.
+2026-12-22 00:38:12.829 | INFO     | components.data_ingestion:_split_data_as_train_test:123 - Split datset into train (8844 rows)and test (2211 rows).total rows 11055
+2026-12-22 00:38:12.848 | INFO     | components.data_ingestion:initiate_data_ingestion:150 - Data ingestion completed successfully.
+2026-12-22 00:38:12.848 | INFO     | __main__:main:24 - Data ingestion stage ended.
+2026-12-22 00:38:12.848 | INFO     | __main__:main:26 - Data validation stage started.
+2026-12-22 00:38:12.858 | INFO     | components.data_validation:validate_number_of_columns:61 - Required number of columns:31
+2026-12-22 00:38:12.858 | INFO     | components.data_validation:validate_number_of_columns:62 - Dataframe has columns:31
+2026-12-22 00:38:12.858 | INFO     | components.data_validation:validate_number_of_columns:61 - Required number of columns:31
+2026-12-22 00:38:12.858 | INFO     | components.data_validation:validate_number_of_columns:62 - Dataframe has columns:31
+2026-12-22 00:38:13.011 | INFO     | __main__:main:37 - Data validation ended.
+2026-12-22 00:38:13.011 | INFO     | __main__:main:39 - Data transformation started.
+2026-12-22 00:38:13.021 | INFO     | components.data_transformation:initiate_data_transformation:125 - Entered initiate_data_transformation method of DataTransformation class.
+2026-12-22 00:38:13.021 | INFO     | components.data_transformation:initiate_data_transformation:128 - Starting data transformation...
+2026-12-22 00:38:13.024 | INFO     | components.data_transformation:get_data_transformer_object:91 - Entered get_data_transformer_object method of Transformation class.
+2026-12-22 00:38:13.024 | INFO     | components.data_transformation:get_data_transformer_object:96 - Initialise KNNImputer with {'n_neighbors': 3, 'weights': 'uniform'}
+2026-12-22 00:38:13.048 | INFO     | components.data_transformation:save_object:120 - Exited the save_object method of DataTransformation.
+2026-12-22 00:38:13.048 | INFO     | __main__:main:47 - Data transformation ended.
