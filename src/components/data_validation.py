@@ -1,5 +1,9 @@
 """
+Data validation component.
 
+This module validates train and test datasets against the project schema,
+detects dataset drift, writes a drift report, and saves validated datasets
+to the configured data validation artifacts.
 """
 
 import pandas as pd
@@ -9,10 +13,8 @@ from pathlib import Path
 from loguru import logger
 from scipy.stats import ks_2samp
 
-from components import DataIngestionArtifact
-from config import (DataIngestionConfigSettings,
-                    DataValidationConfigSettings
-                    )
+from components import DataIngestion
+from config import DataValidationConfig
 
 
 @dataclass(frozen=True)
@@ -31,41 +33,62 @@ class DataValidationArtifact:
 
 
 class DataValidation:
-    def __init__(self, data_ingestion_artifact: DataIngestionArtifact,
-                 data_ingestion_config: DataIngestionConfigSettings,
-                 data_validation_config: DataValidationConfigSettings):
+    def __init__(self):
+        self.data_ingestion = DataIngestion()
+        self.data_ingestion_artifact = (
+            self.data_ingestion.initiate_data_ingestion()
+        )
+        self.data_ingestion_config = self.data_ingestion.data_ingestion_config
+        self.data_validation_config = DataValidationConfig()
+        self.schema_file_path = self.data_validation_config.schema_file_path
+        self.drift_report_file_path = (
+            self.data_validation_config.drift_report_path
+        )
+        self. valid_train_file_path = (
+            f'{self.data_validation_config.valid_data_dir}/'
+            f'{self.data_ingestion_config.train_data_file_name}'
+        )
+        self. valid_test_file_path = (
+            f'{self.data_validation_config.valid_data_dir}/'
+            f'{self.data_ingestion_config.test_data_file_name}'
+        )
+        self.train_dataframe = self.data_ingestion_artifact.train_df
+        self.test_dataframe = self.data_ingestion_artifact.test_df
 
-        try:
-            self.data_ingestion_artifact = data_ingestion_artifact
-            self.data_ingestion_config = data_ingestion_config
-            self.data_validation_config = data_validation_config
-            self._schema_config = self._read_yaml_file(
-                data_validation_config.schema_file_path
-            )
-        except Exception as exc:
-            logger.exception(f'{exc}')
-            raise
-
+    @logger.catch
     def _read_yaml_file(self, file_path: Path) -> dict:
-        try:
-            with open(file_path, 'rb') as yaml_file:
-                return yaml.safe_load(yaml_file)
-        except Exception as e:
-            logger.exception(f'{e}')
-            raise
+        with open(file_path, 'rb') as yaml_file:
+            return yaml.safe_load(yaml_file)
 
-    def validate_number_of_columns(self, dataframe: pd.DataFrame) -> bool:
-        try:
-            number_of_columns = len(self._schema_config['columns'])
-            number_of_dataframe_columns = len(dataframe.columns)
-            logger.info(f'Required number of columns:{number_of_columns}')
-            logger.info(f'Dataframe has columns:{number_of_dataframe_columns}')
-            if number_of_dataframe_columns == number_of_columns:
-                return True
-            return False
-        except Exception as e:
-            logger.exception(f'{e}')
-            raise
+    def _validate_number_of_columns(
+        self,
+        schema_config: dict,
+        dataframe: pd.DataFrame
+    ) -> bool:
+        number_of_columns = len(schema_config['columns'])
+        number_of_dataframe_columns = len(dataframe.columns)
+        logger.info(f'Required number of columns:{number_of_columns}')
+        logger.info(f'Dataframe has columns:{number_of_dataframe_columns}')
+        if number_of_dataframe_columns == number_of_columns:
+            return True
+        return False
+
+    def validate_number_of_columns_for_train_test(
+        self,
+        schema_config: dict
+    ) -> tuple[pd.DataFrame, bool, pd.DataFrame, bool]:
+        train_status = self._validate_number_of_columns(
+            schema_config, self.train_dataframe
+        )
+        test_status = self._validate_number_of_columns(
+            schema_config, self.test_dataframe
+        )
+        return (
+            self.train_dataframe,
+            train_status,
+            self.test_dataframe,
+            test_status
+        )
 
     def detect_dataset_drift(
         self, base_df, current_df, threshold=0.05
@@ -90,54 +113,33 @@ class DataValidation:
                     }
                 }
             )
-        drift_report_file_path = Path(
-            f'{self.data_validation_config.data_validation_dir_name}/'
-            f'{self.data_validation_config.drift_report_dir}/'
-            f'{self.data_validation_config.drift_report_file_name}'
-        )
 
-        drift_report_file_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(drift_report_file_path, 'w') as file:
+        self.drift_report_file_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.drift_report_file_path, 'w') as file:
             yaml.dump(report, file)
-        return drift_report_file_path, status
+        return self.drift_report_file_path, status
 
     def initiate_data_validation(self) -> DataValidationArtifact:
-        train_dataframe = self.data_ingestion_artifact.train_df
-        test_dataframe = self.data_ingestion_artifact.test_df
+        schema_config = self._read_yaml_file(self.schema_file_path)
 
         # validate number of columns
-        train_status = self.validate_number_of_columns(train_dataframe)
-        test_status = self.validate_number_of_columns(test_dataframe)
+        (
+            train_dataframe,
+            train_status,
+            test_dataframe,
+            test_status
+        ) = self.validate_number_of_columns_for_train_test(schema_config)
 
         drift_report_file_path, drift_status = self.detect_dataset_drift(
             train_dataframe, test_dataframe
         )
         status = train_status and test_status and drift_status
-        valid_train_file_path = (
-            f'{self.data_validation_config.data_validation_dir_name}/'
-            f'{self.data_validation_config.valid_dir}/'
-            f'{self.data_ingestion_config.train_data_file_name}'
-        )
-        valid_test_file_path = (
-            f'{self.data_validation_config.data_validation_dir_name}/'
-            f'{self.data_validation_config.valid_dir}/'
-            f'{self.data_ingestion_config.test_data_file_name}'
-        )
-        dataframes = [train_dataframe, test_dataframe]
-        paths = [valid_train_file_path, valid_test_file_path]
-
-        for dataframe, path in zip(dataframes, paths, strict=True):
-            path = Path(path)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            dataframe.to_parquet(
-                path, engine='pyarrow', compression='snappy'
-            )
         return DataValidationArtifact(
             validation_status=status,
-            valid_train_file_path=valid_train_file_path,
-            valid_train_dataframe=train_dataframe,
-            valid_test_file_path=valid_test_file_path,
-            valid_test_dataframe=test_dataframe,
+            valid_train_file_path=self.valid_train_file_path,
+            valid_train_dataframe=train_dataframe.copy(),
+            valid_test_file_path=self.valid_test_file_path,
+            valid_test_dataframe=test_dataframe.copy(),
             invalid_train_file_path=None,
             invalid_test_file_path=None,
             drift_report_file_path=drift_report_file_path

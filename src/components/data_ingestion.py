@@ -15,7 +15,7 @@ from loguru import logger
 from sklearn.model_selection import train_test_split
 
 from config import (
-    DataIngestionConfigSettings,
+    DataIngestionConfig,
     mongodb_init,
     mongodb_settings,
 )
@@ -26,11 +26,9 @@ class DataIngestionArtifact:
     """
     Output paths produced by the data ingestion stage.
     """
-    raw_file_path: Path
+    main_df: pd.DataFrame
     train_df: pd.DataFrame
     test_df: pd.DataFrame
-    train_file_path: Path
-    test_file_path: Path
 
 
 class DataIngestion:
@@ -52,22 +50,12 @@ class DataIngestion:
         _save_feature_to_db: Saves the splitted data into a database.
         initiate_data_ingestion: This initiate the data ingestion.
     """
-    def __init__(self,
-                 data_ingestion_config_settings: DataIngestionConfigSettings
-                 ) -> None:
-        self.raw_data_path = Path(
-            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
-            f'{data_ingestion_config_settings.data_file_name}'
-        )
-        self.train_data_path = Path(
-            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
-            f'{data_ingestion_config_settings.train_data_file_name}'
-        )
-        self.test_data_path = Path(
-            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
-            f'{data_ingestion_config_settings.test_data_file_name}'
-        )
-        self.test_size = data_ingestion_config_settings.train_test_split_ratio
+    def __init__(self) -> None:
+        self.data_ingestion_config = DataIngestionConfig()
+        self.raw_data_path = self.data_ingestion_config.raw_data_path
+        self.train_data_path = self.data_ingestion_config.training_file_path
+        self.test_data_path = self.data_ingestion_config.testing_file_path
+        self.test_size = self.data_ingestion_config.train_test_split_ratio
 
     def _fetch_collection_as_dataframe(self) -> tuple[pd.DataFrame, Path]:
         """
@@ -136,25 +124,20 @@ class DataIngestion:
             )
         return train_set, test_set, self.train_data_path, self.test_data_path
 
+    @logger.catch
     def initiate_data_ingestion(self) -> DataIngestionArtifact:
         """
         Orchestrates the full data ingestion workflow.
         """
-        try:
-            logger.info('Starting data ingestion...')
-            dataframe, raw_path = self._fetch_collection_as_dataframe()
-            train_set, test_set, train_path, test_path = (
-                self._split_data_as_train_test(dataframe)
-            )
+        logger.info('Starting data ingestion...')
+        dataframe, _ = self._fetch_collection_as_dataframe()
+        train_set, test_set, _, _ = (
+            self._split_data_as_train_test(dataframe)
+        )
 
-            logger.info('Data ingestion completed successfully.')
-            return DataIngestionArtifact(
-                raw_file_path=raw_path,
-                train_df=train_set,
-                test_df=test_set,
-                train_file_path=train_path,
-                test_file_path=test_path,
-            )
-        except Exception as exc:
-            logger.exception(f'Data ingestion failed: {exc}')
-            raise
+        logger.info('Data ingestion completed successfully.')
+        return DataIngestionArtifact(
+            main_df=dataframe,
+            train_df=train_set,
+            test_df=test_set,
+        )

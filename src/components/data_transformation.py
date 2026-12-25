@@ -1,5 +1,9 @@
 """
+Data transformation component.
 
+This module separates target and feature columns, applies the configured
+KNN imputer to feature data, saves transformed NumPy arrays, and serializes
+the fitted preprocessing pipeline for later model training or inference.
 """
 
 import numpy as np
@@ -11,13 +15,10 @@ from sklearn.impute import KNNImputer
 from sklearn.pipeline import Pipeline
 
 from components import (
-    DataValidationArtifact
+    DataIngestion,
+    DataValidation,
 )
-from config import (
-    DataIngestionConfigSettings,
-    DataValidationConfigSettings,
-    DataTransformationConfigSettings
-)
+from config import DataTransformationConfig
 
 
 @dataclass(frozen=True)
@@ -31,49 +32,40 @@ class DataTransformationArtifact:
 
 
 class DataTransformation:
-    def __init__(
-        self,
-        data_validation_artifact: DataValidationArtifact,
-        data_ingestion_config: DataIngestionConfigSettings,
-        data_validation_config: DataValidationConfigSettings,
-        data_transformation_config: DataTransformationConfigSettings
-    ):
-        self.data_validation_artifact = data_validation_artifact
-        self.data_ingestion_config = data_ingestion_config
-        self.data_validation_config = data_validation_config
-        self.data_transformation_config = data_transformation_config
-        self.target_column = data_transformation_config.target_column
-        self.imputer_params = data_transformation_config.imputer_param
-        transformation_dir = (
-            f'{self.data_transformation_config.data_transformation_dir_name}/'
-            f'{self.data_transformation_config.transformed_data_dir}'
+    def __init__(self):
+        self.data_validation = DataValidation()
+        self.data_validation_artifact = (
+            self.data_validation.initiate_data_validation()
         )
-        transformed_object_dir = (
-            f'{self.data_transformation_config.data_transformation_dir_name}/'
-            f'{self.data_transformation_config.transformed_object_dir}'
+        self.data_ingestion = DataIngestion()
+        self.data_ingestion_config = self.data_ingestion.data_ingestion_config
+        self.data_validation_config = (
+            self.data_validation.data_validation_config
+        )
+        self.data_transformation_config = DataTransformationConfig()
+        self.target_column = self.data_transformation_config.target_column
+        self.imputer_params = self.data_transformation_config.imputer_params
+        self.transformed_data_dir = (
+            self.data_transformation_config.transformed_data_dir
+        )
+        self.transformed_object_file_path = (
+            self.data_transformation_config.preprocess_object_file_path
         )
         train_file_name = (
-            self.data_ingestion_config.train_data_file_name.replace(
+            str(self.data_ingestion_config.train_data_file_name).replace(
                 'parquet', 'npy'
             )
         )
         test_file_name = (
-            self.data_ingestion_config.test_data_file_name.replace(
+            str(self.data_ingestion_config.test_data_file_name).replace(
                 'parquet', 'npy'
             )
         )
-        object_file_name = (
-            self.data_transformation_config.preprocessing_object_file_name
-        )
         self.transformed_train_file_path = Path(
-            f'{transformation_dir}/{train_file_name}'
+            f'{self.transformed_data_dir}/{train_file_name}'
         )
         self.transformed_test_file_path = Path(
-            f'{transformation_dir}/{test_file_name}'
-        )
-        self.transformed_object_file_path = Path(
-            f'{transformed_object_dir}/'
-            f'{object_file_name}'
+            f'{self.transformed_data_dir}/{test_file_name}'
         )
 
     def get_data_transformer_object(self) -> Pipeline:
@@ -122,6 +114,9 @@ class DataTransformation:
         )
 
     def initiate_data_transformation(self) -> DataTransformationArtifact:
+        """
+        Orchestrates the full data transformation workflow.
+        """
         logger.info('Entered initiate_data_transformation '
                     'method of DataTransformation class.'
                     )

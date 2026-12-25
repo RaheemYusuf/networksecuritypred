@@ -35,3 +35,45 @@ class DataValidationConfigSettings(BaseSettings):
     drift_report_dir: str
     drift_report_file_name: str
     schema_file_path: Path
+
+
+data_validation_config_settings = (
+    DataValidationConfigSettings()  # type: ignore[call-arg]
+)
+
+
+class DataValidationConfig:
+    """
+    Concrete paths used by the data validation component.
+
+    Attributes:
+        valid_data_dir (Path): Directory where train and test datasets that
+            pass data validation are stored.
+        invalid_data_dir (Path): Directory reserved for train or test datasets
+            that fail data validation.
+        drift_report_path (Path): Complete path to the YAML report that
+            records dataset drift results.
+        schema_file_path (Path): Path to the YAML schema containing the
+            expected column structure for validation.
+
+    Methods:
+        __init__: Constructor that initialises the DataValidationConfig.
+    """
+
+    def __init__(self):
+        self.valid_data_dir = Path(
+            f'{data_validation_config_settings.data_validation_dir_name}/'
+            f'{data_validation_config_settings.valid_dir}'
+        )
+        self.invalid_data_dir = Path(
+            f'{data_validation_config_settings.data_validation_dir_name}/'
+            f'{data_validation_config_settings.invalid_dir}'
+        )
+        self.drift_report_path = Path(
+            f'{data_validation_config_settings.data_validation_dir_name}/'
+            f'{data_validation_config_settings.drift_report_dir}/'
+            f'{data_validation_config_settings.drift_report_file_name}'
+        )
+        self.schema_file_path = (
+            data_validation_config_settings.schema_file_path
+        )

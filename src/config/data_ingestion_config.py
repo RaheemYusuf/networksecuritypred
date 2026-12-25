@@ -5,6 +5,7 @@ This module loads the paths and file names used by the data ingestion
 component from the project environment configuration.
 """
 
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,9 +31,59 @@ class DataIngestionConfigSettings(BaseSettings):
     )
 
     data_ingestion_dir_name: str
-    data_ingestion_feature_store_dir: str
-    data_ingestion_ingested_dir: str
+    feature_store_dir: str
+    ingested_dir: str
     data_file_name: str
     train_data_file_name: str
     test_data_file_name: str
     train_test_split_ratio: float
+
+
+data_ingestion_config_settings = (
+    DataIngestionConfigSettings()  # type: ignore[call-arg]
+)
+
+
+class DataIngestionConfig:
+    """
+    Concrete paths used by the data ingestion component.
+
+    Attributes:
+        data_ingestion_dir (Path): Directory containing the ingested data files.
+        raw_data_path (Path): Path to the raw collection data saved as Parquet.
+        train_data_file_name (str): File name for the training dataset.
+        training_file_path (Path): Path to the split training dataset.
+        test_data_file_name (str): File name for the testing dataset.
+        testing_file_path (Path): Path to the split testing dataset.
+        train_test_split_ratio (float): Fraction of data reserved for testing.
+
+    Methods:
+        __init__: Constructor that initialises the DataIngestionConfig.
+    """
+
+    def __init__(self):
+        self.data_ingestion_dir = Path(
+            f'{data_ingestion_config_settings.data_ingestion_dir_name}/'
+            f'{data_ingestion_config_settings.ingested_dir}'
+        )
+        self.raw_data_path = Path(
+            f'{self.data_ingestion_dir}/'
+            f'{data_ingestion_config_settings.data_file_name}'
+        )
+        self.train_data_file_name = (
+            data_ingestion_config_settings.train_data_file_name
+        )
+        self.training_file_path = Path(
+            f'{self.data_ingestion_dir}/'
+            f'{self.train_data_file_name}'
+        )
+        self.test_data_file_name = (
+            data_ingestion_config_settings.test_data_file_name
+        )
+        self.testing_file_path = Path(
+            f'{self.data_ingestion_dir}/'
+            f'{self.test_data_file_name}'
+        )
+        self.train_test_split_ratio = (
+            data_ingestion_config_settings.train_test_split_ratio
+        )
